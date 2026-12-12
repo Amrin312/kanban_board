@@ -108,13 +108,49 @@ const KandbanBoard = () => {
       setTaks(updatedTasks);
     }
 
-    const updateTask = (id: ID) => {
+    const updateTask = (id: ID, content: string) => {
+      const newTasks = tasks.map(task => {
+        if(task.id !== id) return task
+        return {...task, content}  
+      });
 
+      setTaks(newTasks);
     }
 
   return (
     <>
-      <div className='m-auto flex min-h-screen w-full items-center justify-center overflow-x-auto  overflow-y-hidden px-40'>
+
+      <div className='px-20 flex items-center justify-between mt-6'>
+
+          <div>
+              {tasks.length > 0 && (
+                  <p className='text-xl font-semibold text-slate-800'>
+                      All Tasks
+                      <span className='ml-2 rounded-full bg-indigo-100 px-3 py-1 text-sm text-indigo-600'>
+                          {tasks.length}
+                      </span>
+                  </p>
+              )}
+
+              {tasks.length === 0 && columns.length === 0 && (
+                  <p className='font-medium text-lg text-slate-500'>
+                      Please add a task!
+                  </p>
+              )}
+          </div>
+
+          <button
+              className='h-11 px-5 cursor-pointer flex items-center justify-center gap-2 rounded-lg bg-blue-950 text-white font-medium hover:bg-blue-900 transition-colors'
+              onClick={createNewColumn}
+          >
+              <Plus size={18} />
+              Add Column
+          </button>
+
+      </div>
+
+      <div className='m-auto flex min-h-screen w-full items-center justify-center overflow-x-auto overflow-y-hidden px-40'>
+
         <DndContext sensors={sensors} onDragStart={onDragstart} onDragEnd={onDragEnd}>
 
           <div className='m-auto flex gap-4'>
@@ -130,12 +166,7 @@ const KandbanBoard = () => {
               </SortableContext>  
             </div>
             
-            <button className='h-10 w-[350px] min-w-[350px] cursor-pointer flex items-center justify-center gap-2 rounded-lg bg-mainBackgroundColor border-2 border-columnBackgroundColor ring-rose-500 hover:ring-2 '
-            onClick={createNewColumn}
-            >
-                <Plus />
-                Add Column
-            </button>
+            
 
           </div>
 

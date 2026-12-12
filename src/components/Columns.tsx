@@ -1,6 +1,6 @@
 import type { Column, ID, Tasks } from '../types'
 import { Plus, Trash } from 'lucide-react';
-import { useSortable } from '@dnd-kit/sortable';
+import { SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from 'react';
 import TaskCard from './TaskCard';
@@ -39,13 +39,13 @@ const Columns = (props: Props) => {
 
   return (
     <div ref={setNodeRef} style={style} className='
-    border rounded h-120 w-90 max-h-140 flex flex-col
+    border border-gray-300 rounded h-120 w-90 max-h-140 flex flex-col
     '>
 
         <div {...attributes} {...listeners} 
         onClick={() => setEditMode(true)}
         className='
-        text-md h-12 cursor-grab rounded-md rounded-b-none bg-blue-200 p-3 font-bold flex justify-between 
+        text-md h-14 cursor-grab rounded-md rounded-b-none bg-gray-200 p-3 font-bold flex justify-between items-center
         '>
            {!editMode && column.title}
             {editMode && <input type="text" value={column?.title} autoFocus 
@@ -64,16 +64,18 @@ const Columns = (props: Props) => {
 
         {/* task content */}
         <div className='flex flex-grow flex-col gap-2 p-4 overflow-y-auto overflow-x-hidden'>
-            {tasks?.map(task => {
-                return (  
-                    <TaskCard task={task} key={task.id} deleteTask={deleteTask} updateTask={updateTask} />
-                )
-            })}
+            {/* <SortableContext items={}> */}
+                {tasks?.map(task => {
+                    return (  
+                        <TaskCard task={task} key={task.id} deleteTask={deleteTask} updateTask={updateTask} />
+                    )
+                })}
+            {/* </SortableContext> */}
         </div>
 
 
         {/* footer  */}
-        <button className='flex gap-2 items-center justify-center p-4 border-t cursor-pointer'
+        <button className='flex gap-2 items-center justify-center p-4 border-t border-gray-300 cursor-pointer text-gray-600 font-bold'
         onClick={() => {
             createTask(column.id)
         }}
