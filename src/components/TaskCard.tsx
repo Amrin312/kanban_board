@@ -18,7 +18,7 @@ const TaskCard = (props: Props) => {
     const {setNodeRef, attributes, listeners, transform, transition, isDragging} = useSortable({
             id: task?.id,
             data: {
-                type: "Task",
+                type: "task",
                 task
             },
             disabled: editMode
@@ -36,18 +36,30 @@ const TaskCard = (props: Props) => {
     }
 
 
+    if(isDragging){
+        return <div ref={setNodeRef} style={style} className='p-4 flex justify-between items-center
+    h-20 border-l-blue-950 border border-l-4 border-gray-300 bg-amber-300 rounded cursor-grab' />
+            
+    }
+
     if(editMode){
         return (
             <div ref={setNodeRef} style={style} {...attributes} {...listeners}
             className='p-4 flex justify-between items-center h-20
              bg-gray-200 rounded text-white cursor-grab'>
 
-                <textarea  name="" id="" className='h-18 w-full resize-none' autoFocus placeholder='Task content...' onBlur={toggleEditMode} 
-                onKeyDown={e => {
-                    if(e.key === 'Enter' && e.shiftKey) toggleEditMode();
-                }}
-                onChange={e => updateTask(task.id, e.target.value)}
-                >{task.content}</textarea>
+                <textarea
+                    value={task.content}
+                    autoFocus
+                    className="h-18 w-full resize-none"
+                    onBlur={toggleEditMode}
+                    onChange={e => updateTask(task.id, e.target.value)}
+                    onKeyDown={e => {
+                        if (e.key === 'Enter' && e.shiftKey) {
+                            toggleEditMode();
+                        }
+                    }}
+                />
             </div>
         )
     }
@@ -56,7 +68,7 @@ const TaskCard = (props: Props) => {
     <div ref={setNodeRef} style={style} {...attributes} {...listeners}
     onClick={toggleEditMode}
     className='p-4 flex justify-between items-center
-     h-20 bg-blue-950 rounded text-white cursor-grab'
+    h-20 border-l-blue-950 border border-l-4 bg-amber-300 border-gray-300 rounded cursor-grab'
     onMouseOver={() => setMouseOver(true)}
     onMouseLeave={() => setMouseOver(false)}
     >

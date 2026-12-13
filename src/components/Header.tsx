@@ -3,7 +3,7 @@ import React from 'react'
 
 const Header = () => {
   return (
-    <div className='flex justify-between bg-blue-950 text-white py-6 px-20'>
+    <div className='flex justify-between bg-blue-950 text-white py-6 px-20 sticky top-0 z-50 shadow-sm'>
         <h1 className='flex gap-2 text-2xl items-center'><NotebookPen />Kanban Board</h1>
 
         <div className='flex items-center gap-10'>

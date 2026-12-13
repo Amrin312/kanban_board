@@ -2,15 +2,17 @@ import React, { useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import Columns from './Columns'
 import type { Column, ID, Tasks } from '../types'
-import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
+import { DndContext, DragOverlay, PointerSensor, useSensor, useSensors, type DragEndEvent, type DragOverEvent, type DragStartEvent } from '@dnd-kit/core'
 import { arrayMove, SortableContext } from '@dnd-kit/sortable'
 import { createPortal } from 'react-dom'
+import TaskCard from './TaskCard'
 
 const KandbanBoard = () => {
     const [columns, setColumns] = useState<Column[]>([]);
     const columnsId = useMemo(() => columns.map((col)  => col.id), [columns]);
     const [activeColumn, setActiveColumn] = useState<Column | null>(null);
-    const [tasks, setTaks] = useState<Tasks[]>([]);
+    const [activeTask, setActiveTask] = useState<Tasks | null>(null);
+    const [tasks, setTasks] = useState<Tasks[]>([]);
 
     const sensors = useSensors(
       useSensor(PointerSensor, {
@@ -48,6 +50,10 @@ const KandbanBoard = () => {
       const finalColums = columns.filter((col) => col.id !== id);
 
       setColumns(finalColums);
+
+      const newTasks = tasks.filter(t => t.columnId !== id);
+
+      setTasks(newTasks);
     }
 
     const generateId = () => {
@@ -55,14 +61,65 @@ const KandbanBoard = () => {
     }
 
     const onDragstart = (event: DragStartEvent) => {
-      console.log(`Drag Strted ${event}`);
+     
       if(event.active.data.current?.type === "column"){
         setActiveColumn(event.active.data.current.column);
+        return;
       }
-      return;
+
+      if(event.active.data.current?.type === "task"){
+        setActiveTask(event.active.data.current.task);
+        return;
+      }
+    }
+
+    const onDragOver = (event: DragOverEvent) => {
+      const { active, over } = event;
+
+      setActiveColumn(null);
+
+      if (!over) return;
+
+      if (active.id === over.id) return;
+
+      //dropping in tasks
+      const isActiveATask = active.data.current?.type === "task";
+      const isOverATask = over.data.current?.type === "task";
+
+      if(isActiveATask && isOverATask){
+        setTasks(tasks => {
+          const activeIndex = tasks.findIndex(t => t.id === active.id);
+          const overIndex = tasks.findIndex(t => t.id === over.id);
+
+          if(!isActiveATask) return;
+
+          tasks[activeIndex].columnId = tasks[overIndex].columnId;
+
+          return arrayMove(tasks, activeIndex, overIndex);
+        });
+      }
+
+      const isOverAColumn = over.data.current?.type === "column";
+
+      if(isActiveATask && isOverAColumn){
+        setTasks(tasks => {
+          const activeIndex = tasks.findIndex(t => t.id === active.id);
+
+          if(!isActiveATask) return;
+
+          tasks[activeIndex].columnId = over.id;
+
+          return arrayMove(tasks, activeIndex, activeIndex);
+        });
+      }
+      
     }
 
     const onDragEnd = (event: DragEndEvent) => {
+
+      setActiveColumn(null);
+      setActiveTask(null);
+
       const { active, over } = event;
 
       setActiveColumn(null);
@@ -99,13 +156,13 @@ const KandbanBoard = () => {
         content: `Tasks - ${tasks.length + 1}`
       }
 
-      setTaks([...tasks, newTask]);
+      setTasks([...tasks, newTask]);
     }
 
     const deleteTask = (id: ID) => {
       const updatedTasks = tasks.filter(task => task.id !== id);
 
-      setTaks(updatedTasks);
+      setTasks(updatedTasks);
     }
 
     const updateTask = (id: ID, content: string) => {
@@ -114,7 +171,7 @@ const KandbanBoard = () => {
         return {...task, content}  
       });
 
-      setTaks(newTasks);
+      setTasks(newTasks);
     }
 
   return (
@@ -151,7 +208,7 @@ const KandbanBoard = () => {
 
       <div className='m-auto flex min-h-screen w-full items-center justify-center overflow-x-auto overflow-y-hidden px-40'>
 
-        <DndContext sensors={sensors} onDragStart={onDragstart} onDragEnd={onDragEnd}>
+        <DndContext sensors={sensors} onDragStart={onDragstart} onDragEnd={onDragEnd} onDragOver={onDragOver}>
 
           <div className='m-auto flex gap-4'>
 
@@ -170,8 +227,15 @@ const KandbanBoard = () => {
 
           </div>
 
-          { createPortal(<DragOverlay>
-            { activeColumn && <Columns column={activeColumn} deleteColumn={deleteColumn} updateColumn={updateColumn} createTask={createTask} deleteTask={deleteTask} tasks={tasks.filter(task => task.columnId == activeColumn.id)} /> }
+          {createPortal(
+            <DragOverlay>
+            { activeColumn && <Columns column={activeColumn} deleteColumn={deleteColumn} updateColumn={updateColumn} createTask={createTask} deleteTask={deleteTask} tasks={tasks.filter(task => task.columnId == activeColumn.id)} 
+            
+            /> }
+
+            {
+              activeTask && <TaskCard task={activeTask} deleteTask={deleteTask} updateTask={updateTask}  />
+            }
           </DragOverlay>, document.body)}
 
         </DndContext>

@@ -2,13 +2,13 @@ import type { Column, ID, Tasks } from '../types'
 import { Plus, Trash } from 'lucide-react';
 import { SortableContext, useSortable } from '@dnd-kit/sortable';
 import { CSS } from "@dnd-kit/utilities";
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import TaskCard from './TaskCard';
 
 interface Props {
     column: Column;
     deleteColumn: (Id: ID) => void;
-    updateColum: (Id: ID, title: string) => void;
+    updateColumn: (Id: ID, title: string) => void;
     createTask: (columnId: ID) => void;
     tasks: Tasks[];
     deleteTask: (id: ID) => void;
@@ -32,6 +32,10 @@ const Columns = (props: Props) => {
         transition,
         transform: CSS.Transform.toString(transform),
     }
+
+    const taskIds = useMemo(() => {
+        return tasks.map(task => task.id);
+    }, [tasks]);
 
     if(isDragging){
         return <div ref={setNodeRef} style={style} className='border rounded h-120 w-90 max-h-140 flex flex-col'></div>
@@ -64,13 +68,13 @@ const Columns = (props: Props) => {
 
         {/* task content */}
         <div className='flex flex-grow flex-col gap-2 p-4 overflow-y-auto overflow-x-hidden'>
-            {/* <SortableContext items={}> */}
+            <SortableContext items={taskIds}>
                 {tasks?.map(task => {
                     return (  
                         <TaskCard task={task} key={task.id} deleteTask={deleteTask} updateTask={updateTask} />
                     )
                 })}
-            {/* </SortableContext> */}
+            </SortableContext>
         </div>
 
 
